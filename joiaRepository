@@ -1,0 +1,59 @@
+<?php
+require_once 'Conexao.php';
+require_once 'Joia.php';
+
+class JoiaRepository {
+
+    private $pdo;
+
+    public function __construct() {
+        $this->pdo = Conexao::getInstance();
+    }
+
+    // Listar todas as joias
+    public function listarTodos() {
+        $stmt = $this->pdo->prepare("SELECT * FROM joias ORDER BY id DESC");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Buscar uma joia pelo ID
+    public function buscarPorId($id) {
+        $stmt = $this->pdo->prepare("SELECT * FROM joias WHERE id = :id");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $joia = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $joia ? $joia : null;
+    }
+
+    // Criar uma nova joia
+    public function criar($joia) {
+        $stmt = $this->pdo->prepare(
+            "INSERT INTO joias (nome, tipo, preco) VALUES (:nome, :tipo, :preco)"
+        );
+        $stmt->bindValue(':nome', $joia->nome);
+        $stmt->bindValue(':tipo', $joia->tipo);
+        $stmt->bindValue(':preco', $joia->preco);
+        return $stmt->execute();
+    }
+
+    // Atualizar uma joia existente
+    public function atualizar($joia) {
+        $stmt = $this->pdo->prepare(
+            "UPDATE joias SET nome = :nome, tipo = :tipo, preco = :preco WHERE id = :id"
+        );
+        $stmt->bindValue(':nome', $joia->nome);
+        $stmt->bindValue(':tipo', $joia->tipo);
+        $stmt->bindValue(':preco', $joia->preco);
+        $stmt->bindValue(':id', $joia->id, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
+
+    // Excluir uma joia pelo ID
+    public function excluir($id) {
+        $stmt = $this->pdo->prepare("DELETE FROM joias WHERE id = :id");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
+}
+?>
